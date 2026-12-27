@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const MODES = [
-  { href: "/", label: "Mode Wisatawan" },
-  { href: "/partner", label: "Mode Mitra UMKM" },
-  { href: "/admin", label: "Mode Pengurus Desa" },
+const NAV_LINKS = [
+  { href: "/", label: "Beranda" },
+  { href: "/#catalog", label: "Jelajahi" },
 ];
 const HIDE = ["/login", "/register"];
 
@@ -31,7 +30,6 @@ export default function Navbar() {
   const showChatWidget = !isHidden && !isChatPage;
   const hasUnread = unreadCount > 0;
 
-  // Sinkronisasi status notifikasi dari localStorage (termasuk antar tab)
   useEffect(() => {
     const syncUnread = () => {
       if (isChatPage) {
@@ -62,7 +60,6 @@ export default function Navbar() {
     };
   }, [isChatPage]);
 
-  // Atur tampil/hilang teks pop-up sesuai kondisi notifikasi
   useEffect(() => {
     if (!showChatWidget) {
       setShowHint(false);
@@ -76,7 +73,7 @@ export default function Navbar() {
 
     setShowHint(false);
     const showTimer = window.setTimeout(() => setShowHint(true), 1000);
-    const hideTimer = window.setTimeout(() => setShowHint(false), 6000);
+    const hideTimer = window.setTimeout(() => setShowHint(false), 6500);
 
     return () => {
       window.clearTimeout(showTimer);
@@ -100,28 +97,24 @@ export default function Navbar() {
     ? unreadCount === 1
       ? "Ada 1 pesan baru!"
       : `Ada ${unreadCount} pesan baru!`
-    : pathname.startsWith("/partner")
-      ? "Tanya AI seputar UMKM yuk!"
-      : pathname.startsWith("/admin")
-        ? "Tanya AI kelola desa yuk!"
-        : "Konsultasi dulu yuk!";
+    : "Konsultasi dulu yuk!";
 
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#0B5560] pt-[env(safe-area-inset-top)] text-oat shadow-sm">
         <nav
-          aria-label="Navigasi mode Samasta AI"
-          className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8"
+          aria-label="Navigasi Samasta AI"
+          className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8"
         >
-          {/* Logo Custom Bulat */}
-          <Link href="/" className="flex items-center gap-3 text-oat">
+          {/* Logo Utama */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 text-oat sm:gap-3">
             <img
               src="/logo.png"
               alt="Logo Samasta AI"
-              className="h-11 w-11 shrink-0 rounded-full border border-white/25 object-cover shadow-sm sm:h-12 sm:w-12"
+              className="h-10 w-10 shrink-0 rounded-full border border-white/25 object-cover shadow-sm sm:h-11 sm:w-11"
             />
             <span className="flex flex-col leading-none">
-              <span className="font-sans text-lg font-semibold tracking-tight text-white">
+              <span className="font-sans text-base font-semibold tracking-tight text-white sm:text-lg">
                 Samasta AI
               </span>
               <span className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-[#F0D69F]">
@@ -130,20 +123,19 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar sm:gap-2">
-            {MODES.map(({ href, label }) => {
-              const active =
-                href === "/" ? pathname === "/" : pathname.startsWith(href);
-
+          {/* Menu Bersih Khusus Pengunjung / Wisatawan */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            {NAV_LINKS.map(({ href, label }) => {
+              const active = href === "/" && pathname === "/";
               return (
                 <Link
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[10px] font-medium transition-colors duration-200 sm:px-3.5 sm:text-xs ${
+                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-200 sm:px-4 ${
                     active
                       ? "bg-white/15 text-white ring-1 ring-inset ring-white/20"
-                      : "text-oat/80 hover:bg-white/10 hover:text-white"
+                      : "text-oat/85 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {label}
@@ -154,70 +146,73 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Ikon Logo + Teks Pop-up (Langsung ke /chat) */}
+      {/* Tombol Konsultasi AI di Kanan Bawah + Pop-up Serong Atas Kiri */}
       {showChatWidget && (
-        <div className="pointer-events-none fixed bottom-24 left-4 z-40 flex items-center gap-3 sm:left-6 lg:bottom-20">
-          <Link
-            href="/chat"
-            onClick={markAsRead}
-            aria-label={
-              hasUnread
-                ? `${unreadCount} pesan baru - Buka chat Samasta AI`
-                : `${hintText} - Buka chat Samasta AI`
-            }
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            onFocus={() => setIsHovered(true)}
-            onBlur={() => setIsHovered(false)}
-            className="pointer-events-auto relative h-14 w-14 shrink-0 rounded-full border-2 border-white bg-white shadow-[0_10px_28px_-4px_rgba(11,85,96,0.45)] transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5560] focus-visible:ring-offset-2 sm:h-16 sm:w-16"
-          >
-            <img
-              src="/logo1.png"
-              alt="Konsultasi Samasta AI"
-              className="h-full w-full rounded-full object-cover"
-            />
-            {/* Badge kuning hanya muncul jika ada notifikasi */}
-            {hasUnread && (
+        <div className="pointer-events-none fixed bottom-24 right-4 z-40 sm:right-6 lg:bottom-6">
+          <div className="relative flex items-center justify-end">
+            {/* Bubble Serong Atas Kiri */}
+            <Link
+              href="/chat"
+              onClick={markAsRead}
+              tabIndex={isHintVisible ? 0 : -1}
+              aria-hidden={!isHintVisible}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              className={`group absolute bottom-[calc(100%+12px)] right-8 origin-bottom-right whitespace-nowrap rounded-2xl bg-[#0B5560] px-4 py-2 text-xs font-bold text-white shadow-[0_12px_28px_-6px_rgba(11,85,96,0.5)] transition-all duration-300 ease-out hover:bg-[#09464f] sm:right-10 ${
+                isHintVisible
+                  ? "pointer-events-auto translate-x-0 translate-y-0 scale-100 opacity-100"
+                  : "pointer-events-none translate-x-2 translate-y-2 scale-95 opacity-0"
+              }`}
+            >
+              {/* Ekor diagonal mengarah ke ikon lingkaran di kanan bawah */}
               <span
                 aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center"
-              >
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#967c46] opacity-75" />
-                <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#967c46] px-1 text-[10px] font-bold leading-none text-white">
-                  {unreadCount > 9 ? "9+" : unreadCount}
-                </span>
+                className="absolute -bottom-1 right-2.5 h-2.5 w-2.5 rotate-45 bg-[#0B5560] transition-colors duration-300 group-hover:bg-[#09464f]"
+              />
+              <span className="relative flex items-center gap-1.5">
+                {hasUnread && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2 w-2 rounded-full bg-[#F0D69F]"
+                  />
+                )}
+                <span>{hintText}</span>
               </span>
-            )}
-          </Link>
+            </Link>
 
-          {/* Teks Pop-up Bubble yang Menyesuaikan Kondisi */}
-          <Link
-            href="/chat"
-            onClick={markAsRead}
-            tabIndex={isHintVisible ? 0 : -1}
-            aria-hidden={!isHintVisible}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            className={`group relative whitespace-nowrap rounded-full bg-[#0B5560] px-4 py-2 text-xs font-bold text-white shadow-[0_10px_25px_-6px_rgba(11,85,96,0.45)] transition-all duration-300 ease-out hover:bg-[#09464f] ${
-              isHintVisible
-                ? "pointer-events-auto translate-x-0 scale-100 opacity-100"
-                : "pointer-events-none -translate-x-2 scale-95 opacity-0"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 bg-[#0B5560] transition-colors duration-300 group-hover:bg-[#09464f]"
-            />
-            <span className="relative flex items-center gap-1.5">
+            {/* Ikon Bulat Langsung ke /chat */}
+            <Link
+              href="/chat"
+              onClick={markAsRead}
+              aria-label={
+                hasUnread
+                  ? `${unreadCount} pesan baru - Buka chat Samasta AI`
+                  : `${hintText} - Buka chat Samasta AI`
+              }
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              onFocus={() => setIsHovered(true)}
+              onBlur={() => setIsHovered(false)}
+              className="pointer-events-auto relative h-14 w-14 shrink-0 rounded-[9999px] border-2 border-white bg-white shadow-[0_10px_28px_-4px_rgba(11,85,96,0.45)] transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5560] focus-visible:ring-offset-2 sm:h-16 sm:w-16"
+            >
+              <img
+                src="/logo1.png"
+                alt="Konsultasi Samasta AI"
+                className="h-full w-full rounded-[9999px] object-cover"
+              />
               {hasUnread && (
                 <span
                   aria-hidden="true"
-                  className="inline-block h-2 w-2 rounded-full bg-[#F0D69F]"
-                />
+                  className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center"
+                >
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-[9999px] bg-[#967c46] opacity-75" />
+                  <span className="relative inline-flex h-5 min-w-5 items-center justify-center rounded-[9999px] border-2 border-white bg-[#967c46] px-1 text-[10px] font-bold leading-none text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                </span>
               )}
-              <span>{hintText}</span>
-            </span>
-          </Link>
+            </Link>
+          </div>
         </div>
       )}
     </>

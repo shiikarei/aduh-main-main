@@ -49,7 +49,7 @@ export default function SaveOfflineButton({ place }) {
     )}
     <SuccessToast
       visible={toast}
-      message={saved ? "Dihapus dari offline" : "Tersimpan untuk offline"}
+      message={saved ? "Tersimpan untuk offline" : "Dihapus dari offline"}
     />
     <motion.button
       type="button"
